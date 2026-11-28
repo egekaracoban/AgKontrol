@@ -1,0 +1,37 @@
+
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build EXE
+        run: >
+          dotnet publish
+          "AgKontrol_Windows11_EXE_Projesi/AgKontrol/AgKontrol.csproj"
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o ./publish
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgKontrol-Windows-x64
+          path: publish/AgKontrol.exe
